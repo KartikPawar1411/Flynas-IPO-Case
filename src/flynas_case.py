@@ -14,11 +14,20 @@ DATA, OUT = ROOT / "data", ROOT / "output"
 FILES = ["ipo_terms.csv", "financials.csv", "peers.csv", "day_one.csv", "price_path.csv"]
 MN = "1000000"
 
+
+def read(name):
+    with open(DATA / name, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+# Dated prices: the day-one close plus every px_* row, labelled by its source date, so a new row adds itself.
+PRICES = [(r["field"], r["source_date"]) for f in ("day_one.csv", "price_path.csv") for r in read(f)
+          if r["field"] == "d1_close" or r["field"].startswith("px_")]
+
 # (sheet, section, token, expression, unit, label). Expressions use only + - * / ( ) so they are valid in Python and Excel.
 CALCS = [
     ("Calc", "1. Sizing", "offer_shares", "new_shares + existing_shares", "shares", "Offer shares (new + existing)"),
     ("Calc", "1. Sizing", "post_ipo_shares", "offer_shares / offer_pct_post_reported", "shares", "Post-IPO shares - DERIVED (offer / 30%)"),
-    ("Calc", "1. Sizing", "post_ipo_shares_mn", f"post_ipo_shares / {MN}", "shares mn", "Post-IPO shares, million - DERIVED"),
     ("Calc", "1. Sizing", "pre_ipo_shares", "post_ipo_shares - new_shares", "shares", "Pre-IPO shares - DERIVED"),
     ("Calc", "1. Sizing", "offer_pct_of_reported_post", f"offer_shares / (post_ipo_shares_reported_mn * {MN})", "pct", "Offer as % of reported post-IPO shares (170.85m)"),
     ("Calc", "1. Sizing", "retail_share_of_offer", "retail_shares / offer_shares", "pct", "Retail tranche as % of offer"),
@@ -57,7 +66,7 @@ CALCS += [
     ("Calc", "4. Aftermarket", "d1_turnover_pct_offer", "d1_volume_shares / offer_shares", "pct", "Day-one volume as % of offered shares"),
     ("Calc", "4. Aftermarket", "money_left_on_table_sar_mn", f"offer_shares * (d1_close - final_price) / {MN}", "SAR mn", "Money left on the table (negative = buyers lost)"),
 ]
-for f, lab in [("px_day1", "18 Jun 2025 (day one)"), ("px_week1", "25 Jun 2025 (+1 week)"), ("px_2026_11_26", "26 Nov 2026"), ("px_latest", "29 Nov 2026 (latest)")]:
+for f, lab in PRICES:
     CALCS += [
         ("PricePath", lab, f"ret_{f}", f"{f} / final_price - 1", "pct", f"Return vs IPO price, {lab}"),
         ("PricePath", lab, f"mcap_sar_mn_{f}", f"post_ipo_shares * {f} / {MN}", "SAR mn", f"Market cap, {lab}"),
@@ -80,7 +89,7 @@ CALCS += [
 CHECKS = [
     ("Offer shares = new + existing", "offer_shares", "offer_shares_reported", 0, "exact share counts"),
     ("Offer = 30% of post-IPO shares (Argaam 170.85m)", "offer_pct_of_reported_post", "offer_pct_post_reported", 0.0005, "170.85m is rounded"),
-    ("Derived post-IPO shares = 170.85m", "post_ipo_shares_mn", "post_ipo_shares_reported_mn", 0.005, "reported to 0.01m"),
+    ("Derived post-IPO shares = 170.85m", f"post_ipo_shares / {MN}","post_ipo_shares_reported_mn", 0.005, "reported to 0.01m"),
     ("Retail tranche = 20% of offer", "retail_share_of_offer", "1 - inst_alloc_pct", 0.00001, "exact counts, rounded to whole shares"),
     ("Gross proceeds = SAR 4.1bn", "gross_proceeds_sar_mn", "gross_proceeds_reported_sar_mn", 50, "reported to SAR 0.1bn"),
     ("Primary share = 34%", "primary_share", "primary_share_reported", 0.005, "reported to 1pp, on net proceeds"),
@@ -92,11 +101,6 @@ CHECKS = [
     ("9M2026 = 1H2026 + Q3 2026", "net_profit_9m2026", "net_profit_9m2026_reported", 0.01, "reported to SAR 0.01m"),
     ("Latest market cap = quoted market cap", "mcap_sar_mn_px_latest", "mcap_latest_quoted_sar_mn", 0.5, "quote uses 170.85m shares"),
 ]
-
-
-def read(name):
-    with open(DATA / name, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
 
 
 def inputs():
@@ -116,8 +120,8 @@ def _eval(expr, ns):
 
 
 def compute():
-    ns = inputs()
-    calcs = {}
+    inp = inputs()
+    ns, calcs = dict(inp), {}
     for _, _, token, expr, _, _ in CALCS:
         assert token not in ns, f"token clash {token}"
         ns[token] = calcs[token] = _eval(expr, ns)
@@ -126,7 +130,7 @@ def compute():
         c, r = _eval(comp, ns), _eval(rep, ns)
         checks.append({"label": label, "computed": c, "reported": r, "diff": c - r, "tolerance": tol,
                        "pass": abs(c - r) <= tol, "why": why})
-    return {"inputs": inputs(), "calcs": calcs, "checks": checks, "all_pass": all(ch["pass"] for ch in checks)}
+    return {"inputs": inp, "calcs": calcs, "checks": checks, "all_pass": all(ch["pass"] for ch in checks)}
 
 
 def main():

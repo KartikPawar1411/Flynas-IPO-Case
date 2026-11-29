@@ -1,6 +1,28 @@
-# Flynas IPO Case
+# flynas IPO | ECM case study
 
 [![tests](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml/badge.svg)](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml)
+![checks](https://img.shields.io/badge/reported_figures_reconciled-13%2F13-2E7D7A)
+![market](https://img.shields.io/badge/Saudi_Exchange-4264-1F2A44)
+
+**How the Saudi Exchange's first airline IPO was priced, allocated and traded, rebuilt from public sources with every number checked twice.**
+
+**Result.** flynas raised **SAR 4.1bn (USD 1.09bn)** at **SAR 80**, the top of its SAR 76–80 range, on an institutional book of about **100x**. At that price:
+- The market cap was **SAR 13.7bn**, **31.5x FY2024 earnings**: a **195% premium** to Air Arabia's 10.7x.
+- At Air Arabia's multiple, the price implies **SAR 27.15** a share.
+
+Day one closed at **SAR 77.30 (−3.4%)**. On 29 November 2026 the stock was at **SAR 40.06 (−49.9%)**: IPO buyers have lost **SAR 2.0bn** on the shares offered. Pricing at SAR 76 would have cost the issuer and sellers **SAR 205m** (see [Analyst view](#analyst-view-how-i-would-have-priced-it)).
+
+[![Tearsheet](docs/img/tearsheet.png)](output/Flynas_IPO_Tearsheet.pdf)
+<sub>One-page deal tearsheet, built from `results.json`. Click it for the PDF.</sub>
+
+| Open | What it is |
+|---|---|
+| [**Tearsheet**](output/Flynas_IPO_Tearsheet.pdf) | One page: terms, timeline, demand, valuation vs peer, earnings bridge, aftermarket, my call |
+| [**Workbook**](output/Flynas_IPO_Case.xlsx) | Inputs with sources, Calc, PricePath, Checks. Every output is a live formula over named inputs; the Checks sheet reads ALL PASS |
+| [**Inputs**](data/) | Five CSVs; every row carries value, unit, source URL, source date and notes |
+| [**Model**](src/flynas_case.py) | ~70 calculations and 13 reconciliation checks, each one expression shared with the workbook |
+
+## Summary
 
 flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264) on 18 June 2025, raising SAR 4.1bn (USD 1.09bn) from 51.26m shares: 34% new shares and 66% sold by existing shareholders. Goldman Sachs Saudi Arabia, Morgan Stanley Saudi Arabia and BSF Capital (Banque Saudi Fransi Capital) were the joint financial advisors and underwriters; BSF Capital was lead manager. The deal priced at the top of its SAR 76–80 range on a book of about 100x and still closed day one 3.4% below the offer price. By 29 November 2026 the shares were at SAR 40.06, 49.9% under the IPO price. This repository rebuilds the deal from public sources: Python computes every figure, an Excel workbook computes the same figures with live formulas, and the tests require the two to match.
 
@@ -21,7 +43,7 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
 
 ## What the numbers show
 
-1. **The price carried a large premium to the one listed peer.** At SAR 80 flynas sold at 31.5x FY2024 net profit (SAR 433.5m). Air Arabia traded at 10.7x in FAB Securities' 16 May 2025 note, so the premium was 195%. At Air Arabia's multiple, flynas shares would have been worth SAR 27.15.
+1. **The price carried a large premium to the one listed peer.** At SAR 80 flynas sold at 31.5x FY2024 net profit (SAR 433.5m). Air Arabia traded at 10.7x in FAB Securities' 16 May 2025 note, so the premium was 195%. At Air Arabia's multiple, flynas shares would have been worth SAR 27.15. The bases differ slightly: FAB's 10.7x is trailing twelve months to 1Q25, while flynas is on FY2024. The same note shows Air Arabia at 11.2x on FY2024, which gives a 182% premium.
 2. **Demand came almost entirely from institutions.** Orders of SAR 409bn covered the full offer 99.7x and the final 80% institutional allocation 124.7x. Retail orders of SAR 2,868m covered the retail tranche 3.5x.
 3. **The 10-share retail minimum used up most of the retail tranche.** 666,069 investors × 10 shares = 6.66m shares, 65.0% of the 10.25m-share retail tranche. Applying the 12.3% factor to the rest reproduces the reported figure (12.30%). The average retail investor received 15.4 shares, worth SAR 1,231.
 4. **Day one went against IPO buyers but traded heavily.** The stock opened at −3.1%, swung from −12.6% to +5.1% and closed at −3.4%, so buyers of the offer were down SAR 138.4m on the day. Volume of 27.66m shares was 54.0% of the shares offered. A week later (25 June 2025) the close was SAR 80.60, 0.75% above the offer price.
@@ -52,7 +74,9 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
   - every check reconciles;
   - every value LibreOffice caches in the workbook matches Python to a relative 1e-9, found through `output/cell_map.json`;
   - the Checks sheet reads `ALL PASS`;
-  - `output/results.json` equals a fresh compute.
+  - `output/results.json` equals a fresh compute;
+  - the headline figures in this README match `results.json`, so a price update cannot leave the README behind.
+- **CI** tests the committed workbook, JSON and README first, then rebuilds everything from the CSVs and tests again.
 
 **Where sources conflicted, and what this repo does**
 
@@ -68,7 +92,7 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
 
 ## Limitations
 
-- **Peer set of one.** Air Arabia is the only comparable, at one date and on one broker's trailing P/E.
+- **Peer set of one.** Air Arabia is the only comparable, at one date and on one broker's trailing P/E, whose period (TTM to 1Q25) differs from flynas's FY2024.
 - **Post-IPO share count is derived.** No exact figure was found in an accessible source, so it is computed as offer / 30% = 170,851,893.3, labelled DERIVED. It agrees with Argaam's rounded 170.85m. Pre-IPO shares derived this way come to 153,425,000, matching Argaam's 153.43m.
 - **Aftermarket prices are aggregator quotes at irregular dates.** The Saudi Exchange pages (company profile, listing notice, announcements) refuse automated access, so prices after day one come from Yahoo, StockAnalysis and Investing.com.
 - **No TASI index comparison.** Returns are absolute, not relative to the market.
@@ -90,6 +114,7 @@ pip install -r requirements.txt
 python src/flynas_case.py     # computes everything, writes output/results.json
 python build_workbook.py      # writes output/Flynas_IPO_Case.xlsx and output/cell_map.json
 bash recalc.sh                # LibreOffice headless recalculation (caches formula values)
+python build_tearsheet.py     # writes output/Flynas_IPO_Tearsheet.pdf and docs/img/tearsheet.png
 python -m pytest -q
 ```
 
@@ -98,8 +123,10 @@ data/      ipo_terms.csv, financials.csv, peers.csv, day_one.csv, price_path.csv
 src/       flynas_case.py   (calculations and checks, as expressions over named tokens)
 build_workbook.py           (Inputs, Calc, PricePath, Checks sheets; all formulas)
 recalc.sh                   (LibreOffice headless recalculation)
+build_tearsheet.py          (one-page PDF tearsheet and its PNG preview, from results.json)
 tests/     test_flynas_case.py
-output/    Flynas_IPO_Case.xlsx, results.json, cell_map.json
+output/    Flynas_IPO_Case.xlsx, Flynas_IPO_Tearsheet.pdf, results.json, cell_map.json
+docs/img/  tearsheet.png
 ```
 
 Amounts are SAR million unless stated; USD at the SAMA peg of 3.75. Data as of 29 November 2026.

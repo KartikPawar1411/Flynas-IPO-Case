@@ -16,13 +16,13 @@ jobs:
         run: |
           pip install -r requirements.txt
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc
-      - name: Recompute results and check the committed copy is current
+      - name: Tests on the committed workbook, results.json and README
+        run: python -m pytest -q
+      - name: Rebuild everything from the CSVs
         run: |
           python src/flynas_case.py
-          git diff --exit-code output/results.json
-      - name: Rebuild and recalculate the workbook
-        run: |
           python build_workbook.py
           bash recalc.sh
-      - name: Tests
+          python build_tearsheet.py
+      - name: Tests on the fresh build
         run: python -m pytest -q

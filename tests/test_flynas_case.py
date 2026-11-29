@@ -61,3 +61,13 @@ def test_outputs_are_formulas_over_names_only():
 def test_results_json_is_fresh():
     saved = json.loads((ROOT / "output" / "results.json").read_text(encoding="utf-8"))
     assert saved == json.loads(json.dumps(RESULTS))
+
+
+def test_readme_headline_figures_are_current():
+    c, i = RESULTS["calcs"], RESULTS["inputs"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    n = sum(ch["pass"] for ch in RESULTS["checks"])
+    for s in [f"SAR {i['px_latest']:.2f}", f"−{abs(c['ret_px_latest']) * 100:.1f}%", f"{c['pe_fy2024_80']:.1f}x",
+              f"{c['premium_to_air_arabia_80'] * 100:.0f}%", f"SAR {c['implied_price_at_air_arabia_pe']:.2f}",
+              f"{c['latest_pe_fy2025adj']:.1f}x", f"SAR {c['forgone_total_sar_mn']:.0f}m", f"{n}%2F{len(RESULTS['checks'])}"]:
+        assert s in readme, f"README is out of date: {s!r} not found"
