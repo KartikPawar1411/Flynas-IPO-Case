@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python packages and LibreOffice
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc
+      - name: Recompute results and check the committed copy is current
+        run: |
+          python src/flynas_case.py
+          git diff --exit-code output/results.json
+      - name: Rebuild and recalculate the workbook
+        run: |
+          python build_workbook.py
+          bash recalc.sh
+      - name: Tests
+        run: python -m pytest -q

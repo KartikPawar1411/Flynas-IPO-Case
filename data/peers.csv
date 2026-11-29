@@ -1,0 +1,3 @@
+field,value,unit,source_url,source_date,notes
+air_arabia_pe,10.70,x,https://fabsresearch.bankfab.com/ResearchPortal/Download/Index/970,2025-05-16,"FAB Securities First Look Note on Air Arabia 1Q25, page 1, Financial Ratios box: ""Price-Earnings Ratio(x) 10.70"" at the current price of AED 3.50 (trailing basis). The same note's page 2 relative-valuation table shows 11.2x on FY2024 and 11.1x on FY2025F at CMP; 10.7x is used as specified."
+air_arabia_price_aed,3.50,AED/share,https://fabsresearch.bankfab.com/ResearchPortal/Download/Index/970,2025-05-16,"""Current Price AED 3.50"" (page 1). Reference only; P/E is currency-neutral."

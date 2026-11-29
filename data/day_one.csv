@@ -1,0 +1,7 @@
+field,value,unit,source_url,source_date,notes
+d1_open,77.50,SAR/share,https://finance.yahoo.com/quote/4264.SR/history/?period1=1750032000&period2=1751414400,2025-06-18,"AGGREGATOR QUOTE (Yahoo Finance daily history, row Jun 18 2025). The Saudi Exchange company profile for 4264 refuses automated access (HTTP 403), so it could not be used."
+d1_high,84.10,SAR/share,https://finance.yahoo.com/quote/4264.SR/history/?period1=1750032000&period2=1751414400,2025-06-18,"AGGREGATOR QUOTE. Matches Argaam 1821620 (18 Jun 2025): shares ""began trading today, June 18, between SAR 69.90-84.10""."
+d1_low,69.90,SAR/share,https://finance.yahoo.com/quote/4264.SR/history/?period1=1750032000&period2=1751414400,2025-06-18,AGGREGATOR QUOTE. Matches the Argaam 1821620 range.
+d1_close,77.30,SAR/share,https://www.zawya.com/en/capital-markets/equities/saudi-flynas-shares-fall-3-in-market-debut-amid-regional-tensions-tbxrtdpv,2025-06-18,"""ending the day at 77.30 riyals ($20.61), compared to its listing price of SAR 80"". Zawya page undated; Argaam 1821620 (18 Jun 2025) and Yahoo also give 77.30."
+d1_volume_shares,27658078,shares,https://finance.yahoo.com/quote/4264.SR/history/?period1=1750032000&period2=1751414400,2025-06-18,"AGGREGATOR QUOTE. Argaam 1821620: ""active trading on 28 million shares"" (rounded)."
+d1_value_sar_mn,2200,SAR mn,https://www.argaam.com/en/article/articledetail/id/1821620,2025-06-18,"""worth nearly SAR 2.2 billion through about 123,000 transactions"". Approximate; reported only, not used in any check."
