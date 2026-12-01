@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, OUT = ROOT / "data", ROOT / "output"
-FILES = ["ipo_terms.csv", "financials.csv", "peers.csv", "day_one.csv", "price_path.csv"]
+FILES = ["ipo_terms.csv", "financials.csv", "peers.csv", "day_one.csv", "price_path.csv", "asset_finance.csv"]
 MN = "1000000"
 
 
@@ -85,6 +85,47 @@ CALCS += [
     ("Calc", "6. Pricing alternative", "d1_return_if_76", "d1_close / price_low - 1", "pct", "Day-one return if priced at SAR 76"),
 ]
 
+# Asset-finance extension: finance a block of new A320neo three ways and show IFRS 16 leverage.
+# shortcut: annual rent in arrears, one rate for every structure, no maintenance reserves or tax; upgrade with lease-level terms.
+AF = "AssetFinance"
+LEASES = "(bs_lease_current_fy2025 + bs_lease_lt_fy2025)"
+CALCS += [
+    (AF, "7. FY2025 base (IFRS 16)", "debt_incl_leases_fy2025", f"bs_debt_current_fy2025 + bs_debt_lt_fy2025 + {LEASES}", "SAR mn", "Borrowings + lease liabilities, 31 Dec 2025"),
+    (AF, "7. FY2025 base (IFRS 16)", "lease_share_of_debt_fy2025", f"{LEASES} / debt_incl_leases_fy2025", "pct", "Lease liabilities as % of total debt"),
+    (AF, "7. FY2025 base (IFRS 16)", "net_debt_fy2025", "debt_incl_leases_fy2025 - bs_cash_fy2025 - bs_st_investments_fy2025", "SAR mn", "Net debt incl. leases"),
+    (AF, "7. FY2025 base (IFRS 16)", "net_debt_ex_leases_fy2025", f"net_debt_fy2025 - {LEASES}", "SAR mn", "Net debt excl. leases (negative = net cash)"),
+    (AF, "7. FY2025 base (IFRS 16)", "leverage_fy2025", "net_debt_fy2025 / adj_ebitda_fy2025", "x", "Net debt / adjusted EBITDA"),
+    (AF, "7. FY2025 base (IFRS 16)", "net_debt_cut_fy2025", "1 - net_debt_fy2025 / bs_net_debt_fy2024", "pct", "Net debt reduction vs FY2024"),
+    (AF, "7. FY2025 base (IFRS 16)", "af_rate", "finance_cost_fy2025 / ((bs_total_debt_fy2024 + debt_incl_leases_fy2025) / 2)", "pct", "Discount rate proxy: finance cost / average debt incl. leases"),
+    (AF, "8. The block of aircraft", "af_fv_sar_mn", "af_aircraft * af_value_usd_mn * usd_peg", "SAR mn", "Market value of the block (sale price in the SLB)"),
+    (AF, "8. The block of aircraft", "af_rent_sar_mn", "af_aircraft * af_rent_usd_mn_month * 12 * usd_peg", "SAR mn", "Annual market rent for the block"),
+    (AF, "8. The block of aircraft", "af_annuity", "(1 - 1 / (1 + af_rate) ** af_term_years) / af_rate", "x", "Annuity factor over the lease term"),
+    (AF, "8. The block of aircraft", "af_pv_rent_sar_mn", "af_rent_sar_mn * af_annuity", "SAR mn", "PV of rent = IFRS 16 lease liability"),
+    (AF, "8. The block of aircraft", "af_pv_to_fv", "af_pv_rent_sar_mn / af_fv_sar_mn", "pct", "PV of rent / market value"),
+    (AF, "8. The block of aircraft", "slb_gain_rec_per_ac", "slb_gain_2023 / slb_aircraft_2023", "SAR mn", "Recognised SLB gain per aircraft, 2023 (calibration)"),
+    (AF, "8. The block of aircraft", "slb_gain_rec", "slb_gain_rec_per_ac * af_aircraft", "SAR mn", "Recognised SLB gain on the block"),
+    (AF, "8. The block of aircraft", "slb_gain_total", "slb_gain_rec / (1 - af_pv_to_fv)", "SAR mn", "Full gain (market value - cost) implied by IFRS 16 para 100"),
+    (AF, "8. The block of aircraft", "af_cost_sar_mn", "af_fv_sar_mn - slb_gain_total", "SAR mn", "Implied flynas purchase price from Airbus - DERIVED"),
+    (AF, "8. The block of aircraft", "af_cost_discount", "slb_gain_total / af_fv_sar_mn", "pct", "Implied discount to market value"),
+    (AF, "9a. Operating lease from a lessor", "ol_liability", "af_pv_rent_sar_mn", "SAR mn", "Lease liability (= right-of-use asset)"),
+    (AF, "9a. Operating lease from a lessor", "ol_cost_y1", "ol_liability / af_term_years + ol_liability * af_rate", "SAR mn", "Year-1 P&L: depreciation + interest"),
+    (AF, "9a. Operating lease from a lessor", "ol_net_debt", "net_debt_fy2025 + ol_liability", "SAR mn", "Pro forma net debt"),
+    (AF, "9a. Operating lease from a lessor", "ol_leverage", "ol_net_debt / adj_ebitda_fy2025", "x", "Pro forma net debt / adjusted EBITDA"),
+    (AF, "9b. Finance lease (full payout, title transfers)", "fl_liability", "af_cost_sar_mn", "SAR mn", "Lease liability = flynas purchase price, 100% financed"),
+    (AF, "9b. Finance lease (full payout, title transfers)", "fl_payment", "fl_liability / af_annuity", "SAR mn", "Annual payment over the lease term"),
+    (AF, "9b. Finance lease (full payout, title transfers)", "fl_cost_y1", "fl_liability / af_life_years + fl_liability * af_rate", "SAR mn", "Year-1 P&L: depreciation over useful life + interest"),
+    (AF, "9b. Finance lease (full payout, title transfers)", "fl_net_debt", "net_debt_fy2025 + fl_liability", "SAR mn", "Pro forma net debt"),
+    (AF, "9b. Finance lease (full payout, title transfers)", "fl_leverage", "fl_net_debt / adj_ebitda_fy2025", "x", "Pro forma net debt / adjusted EBITDA"),
+    (AF, "9c. Buy from Airbus, then sale and leaseback", "slb_rou", "af_cost_sar_mn * af_pv_to_fv", "SAR mn", "Right-of-use asset = cost x PV / market value"),
+    (AF, "9c. Buy from Airbus, then sale and leaseback", "slb_liability", "af_pv_rent_sar_mn", "SAR mn", "Lease liability"),
+    (AF, "9c. Buy from Airbus, then sale and leaseback", "slb_cost_y1", "slb_rou / af_term_years + slb_liability * af_rate", "SAR mn", "Year-1 P&L: depreciation + interest (before the day-one gain)"),
+    (AF, "9c. Buy from Airbus, then sale and leaseback", "slb_net_debt", "net_debt_fy2025 + slb_liability - slb_gain_total", "SAR mn", "Pro forma net debt (cash in = market value - cost)"),
+    (AF, "9c. Buy from Airbus, then sale and leaseback", "slb_leverage", "slb_net_debt / adj_ebitda_fy2025", "x", "Pro forma net debt / adjusted EBITDA"),
+]
+for s in ("ol", "fl", "slb"):
+    CALCS.append((AF, "10. Leverage added (turns of adjusted EBITDA)", f"{s}_leverage_added", f"{s}_leverage - leverage_fy2025", "x",
+                  {"ol": "Operating lease", "fl": "Finance lease", "slb": "Sale and leaseback"}[s]))
+
 # (label, computed expression, reported expression, tolerance, why that tolerance)
 CHECKS = [
     ("Offer shares = new + existing", "offer_shares", "offer_shares_reported", 0, "exact share counts"),
@@ -100,6 +141,11 @@ CHECKS = [
     ("Reported + IPO items = adjusted SAR 556m", "adj_net_profit_fy2025_calc", "adj_net_profit_fy2025_reported", 1, "reported to SAR 1m"),
     ("9M2026 = 1H2026 + Q3 2026", "net_profit_9m2026", "net_profit_9m2026_reported", 0.01, "reported to SAR 0.01m"),
     ("Latest market cap = quoted market cap", "mcap_sar_mn_px_latest", "mcap_latest_quoted_sar_mn", 0.5, "quote uses 170.85m shares"),
+    ("FY2025 borrowings + leases = quoted total debt", "debt_incl_leases_fy2025", "bs_total_debt_fy2025_quoted", 1, "quoted to SAR 1m"),
+    ("FY2025 net debt / adj. EBITDA = 1.3x (company)", "leverage_fy2025", "leverage_reported_fy2025", 0.05, "reported to 0.1x"),
+    ("FY2025 net debt cut = 27% (company)", "net_debt_cut_fy2025", "net_debt_cut_reported_fy2025", 0.005, "reported to 1pp"),
+    ("SLB journal balances (IFRS 16 para 100)", "af_fv_sar_mn + slb_rou - af_cost_sar_mn - slb_liability - slb_gain_rec", "0", 1e-6,
+     "cash + ROU = aircraft + liability + gain"),
 ]
 
 

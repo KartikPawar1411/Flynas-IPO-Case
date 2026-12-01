@@ -69,5 +69,7 @@ def test_readme_headline_figures_are_current():
     n = sum(ch["pass"] for ch in RESULTS["checks"])
     for s in [f"SAR {i['px_latest']:.2f}", f"−{abs(c['ret_px_latest']) * 100:.1f}%", f"{c['pe_fy2024_80']:.1f}x",
               f"{c['premium_to_air_arabia_80'] * 100:.0f}%", f"SAR {c['implied_price_at_air_arabia_pe']:.2f}",
-              f"{c['latest_pe_fy2025adj']:.1f}x", f"SAR {c['forgone_total_sar_mn']:.0f}m", f"{n}%2F{len(RESULTS['checks'])}"]:
+              f"{c['latest_pe_fy2025adj']:.1f}x", f"SAR {c['forgone_total_sar_mn']:.0f}m", f"{n}%2F{len(RESULTS['checks'])}",
+              *(f"**{c[k + '_leverage']:.2f}x (+{c[k + '_leverage_added']:.2f}x)**" for k in ("ol", "fl", "slb")),
+              f"{c['leverage_fy2025']:.2f}x adjusted EBITDA", f"**{c['af_cost_discount'] * 100:.1f}% below market value**"]:
         assert s in readme, f"README is out of date: {s!r} not found"

@@ -29,7 +29,11 @@ BOLD, NOTE = Font(bold=True), Font(size=9, italic=True, color="595959")
 FMT = {"shares": "#,##0", "shares mn": "#,##0.000", "investors": "#,##0", "SAR mn": "#,##0.0;(#,##0.0)",
        "USD mn": "#,##0.0;(#,##0.0)", "SAR": "#,##0.00", "pct": "0.00%;(0.00%)", "fraction": "0.0%",
        "x": "0.00\"x\"", "SAR/share": "#,##0.00", "AED/share": "#,##0.00", "SAR/USD": "0.00",
-       "shares/investor": "#,##0"}
+       "shares/investor": "#,##0", "aircraft": "#,##0", "years": "0"}
+
+
+def xl(expr):
+    return "=" + expr.replace("**", "^")  # the only operator Python and Excel spell differently
 
 wb = Workbook()
 wb.remove(wb.active)
@@ -87,7 +91,7 @@ def calc_sheet(title, heading, sub):
             ws.cell(row=r, column=1, value=sec).font = BOLD
             section, r = sec, r + 1
         ws.cell(row=r, column=1, value=label)
-        c = ws.cell(row=r, column=2, value="=" + expr)
+        c = ws.cell(row=r, column=2, value=xl(expr))
         c.number_format = FMT.get(unit, "General")
         ws.cell(row=r, column=3, value=unit)
         ws.cell(row=r, column=4, value=token).font = NOTE
@@ -100,6 +104,8 @@ def calc_sheet(title, heading, sub):
 calc_sheet("Calc", "flynas IPO case - calculations", "Every value is a live formula over named inputs. SAR million unless stated; USD at the SAMA peg.")
 calc_sheet("PricePath", "flynas IPO case - price path vs SAR 80 offer",
            "Post-listing prices are aggregator quotes (Yahoo, StockAnalysis, Investing.com) at irregular dates, except day one (Zawya/Argaam).")
+calc_sheet(m.AF, "flynas asset finance - operating lease vs finance lease vs sale and leaseback under IFRS 16",
+           "Illustrative block of new A320neo at IBA market value and rent; FY2025 balance sheet from an aggregator, reconciled to the company's 1.3x. Pro forma at delivery, FY2025 EBITDA held constant."),
 
 # Checks: computed vs reported within a stated tolerance.
 ws = sheet("Checks", "flynas IPO case - reconciliation checks", "Each row compares a model value with the reported figure. Tolerances reflect the rounding of the reported figure.",
@@ -107,8 +113,8 @@ ws = sheet("Checks", "flynas IPO case - reconciliation checks", "Each row compar
 first = r = 5
 for label, comp, rep, tol, why in m.CHECKS:
     ws.cell(row=r, column=1, value=label)
-    ws.cell(row=r, column=2, value="=" + comp).number_format = "#,##0.0000"
-    ws.cell(row=r, column=3, value="=" + rep).number_format = "#,##0.0000"
+    ws.cell(row=r, column=2, value=xl(comp)).number_format = "#,##0.0000"
+    ws.cell(row=r, column=3, value=xl(rep)).number_format = "#,##0.0000"
     ws.cell(row=r, column=4, value=f"=B{r}-C{r}").number_format = "0.0000"
     ws.cell(row=r, column=5, value=tol)
     ws.cell(row=r, column=6, value=f'=IF(ABS(D{r})<=E{r},"PASS","FAIL")').font = BOLD

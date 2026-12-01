@@ -1,7 +1,7 @@
 # flynas IPO | ECM case study
 
 [![tests](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml/badge.svg)](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml)
-![checks](https://img.shields.io/badge/reported_figures_reconciled-13%2F13-2E7D7A)
+![checks](https://img.shields.io/badge/reported_figures_reconciled-17%2F17-2E7D7A)
 ![market](https://img.shields.io/badge/Saudi_Exchange-4264-1F2A44)
 
 **How the Saudi Exchange's first airline IPO was priced, allocated and traded, rebuilt from public sources with every number checked twice.**
@@ -12,15 +12,17 @@
 
 Day one closed at **SAR 77.30 (−3.4%)**. On 29 November 2026 the stock was at **SAR 40.06 (−49.9%)**: IPO buyers have lost **SAR 2.0bn** on the shares offered. Pricing at SAR 76 would have cost the issuer and sellers **SAR 205m** (see [Analyst view](#analyst-view-how-i-would-have-priced-it)).
 
+**Asset-finance extension.** Funding 10 new A320neo by sale and leaseback adds **0.36x** to net debt / EBITDA under IFRS 16, against **0.52x** for an operating lease and **0.66x** for a finance lease ([details](#asset-finance-extension-lease-finance-lease-or-sale-and-leaseback)).
+
 [![Tearsheet](docs/img/tearsheet.png)](output/Flynas_IPO_Tearsheet.pdf)
 <sub>One-page deal tearsheet, built from `results.json`. Click it for the PDF.</sub>
 
 | Open | What it is |
 |---|---|
 | [**Tearsheet**](output/Flynas_IPO_Tearsheet.pdf) | One page: terms, timeline, demand, valuation vs peer, earnings bridge, aftermarket, my call |
-| [**Workbook**](output/Flynas_IPO_Case.xlsx) | Inputs with sources, Calc, PricePath, Checks. Every output is a live formula over named inputs; the Checks sheet reads ALL PASS |
-| [**Inputs**](data/) | Five CSVs; every row carries value, unit, source URL, source date and notes |
-| [**Model**](src/flynas_case.py) | ~70 calculations and 13 reconciliation checks, each one expression shared with the workbook |
+| [**Workbook**](output/Flynas_IPO_Case.xlsx) | Inputs with sources, Calc, PricePath, AssetFinance, Checks. Every output is a live formula over named inputs; the Checks sheet reads ALL PASS |
+| [**Inputs**](data/) | Six CSVs; every row carries value, unit, source URL, source date and notes |
+| [**Model**](src/flynas_case.py) | ~100 calculations and 17 reconciliation checks, each one expression shared with the workbook |
 
 ## Summary
 
@@ -50,6 +52,34 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
 5. **FY2025 net profit was negative only because of IPO items.** The reported FY2025 net loss of SAR 527.0m plus the SAR 981.9m share-based payment and SAR 101m of IPO fees gives SAR 555.9m, matching the company's adjusted SAR 556m. The share-based payment alone equals 70.4% of the SAR 1,394.2m primary proceeds. FY2025 revenue grew 3.8%.
 6. **The 2026 losses came after the IPO.** 9M2026 net profit was −SAR 95.7m (1H2026 −122.7m plus Q3 +27.0m). At SAR 40.06 the market cap is SAR 6,844m, 12.3x FY2025 adjusted profit, and IPO buyers' paper loss on the full offer is SAR 2,047m.
 
+## Asset-finance extension: lease, finance lease or sale and leaseback?
+
+How should flynas fund the next block of aircraft from its Airbus order, and what does each route do to leverage now that IFRS 16 puts every lease on the balance sheet? The [AssetFinance sheet](output/Flynas_IPO_Case.xlsx) prices an illustrative block of **10 new A320neo** three ways, using the inputs in [`data/asset_finance.csv`](data/asset_finance.csv).
+
+**Starting point, 31 Dec 2025.** Borrowings SAR 1,484.5m plus lease liabilities SAR 5,990.0m (80.1% of debt), less SAR 4,199.3m of cash and short-term investments, gives net debt of **SAR 3,275.2m, 1.30x adjusted EBITDA of SAR 2,510m**. The company reports 1.3x and a 27% fall in net debt; the model gets 1.30x and 26.9%. Without leases flynas has net cash of SAR 2,714.8m, so its leverage is almost all aircraft leases. Finance cost over average debt gives a discount rate of 8.6%.
+
+**The block.** IBA puts a new A320neo at about USD 55m and USD 400k a month in rent: SAR 2,062.5m of market value and SAR 180.0m of rent a year for 10 aircraft. Over flynas's typical 12-year lease, the rent is worth SAR 1,314.9m today, 63.8% of market value. flynas's 2023 sale and leaseback of 19 aircraft booked a SAR 283.2m gain (prospectus), SAR 14.9m an aircraft. Under IFRS 16 para 100 only the share of the gain on the rights actually sold is booked, so that figure implies flynas buys from Airbus at SAR 1,651.3m, **19.9% below market value**.
+
+| SAR m, 10 aircraft | Operating lease | Finance lease | Buy, then sale and leaseback |
+|---|---|---|---|
+| Who buys from Airbus | Lessor | flynas, 100% financed | flynas, sells to the lessor at delivery |
+| Liability added (IFRS 16) | 1,314.9 | 1,651.3 | 1,314.9 |
+| Cash in at delivery | – | – | 411.2 (market value − cost) |
+| Net debt added | 1,314.9 | 1,651.3 | 903.7 |
+| Right-of-use or aircraft asset | 1,314.9 | 1,651.3 | 1,052.7 (cost × PV / market value) |
+| Day-one gain in P&L | – | – | 149.1 (of a 411.2 total gain) |
+| Year-1 depreciation + interest | 222.7 | 224.7 | 200.9 |
+| **Net debt / adj. EBITDA** | **1.83x (+0.52x)** | **1.96x (+0.66x)** | **1.66x (+0.36x)** |
+| Under IAS 17 (before 2019) | Off balance sheet; SAR 180.0m rent inside EBITDA | On balance sheet, SAR 1,651.3m | Off balance sheet; full SAR 411.2m gain at once |
+
+What the table shows:
+1. **IFRS 16 erased the operating lease's balance-sheet advantage.** Under IAS 17 the lease added no debt; now it adds SAR 1,314.9m and 0.52x. A lease still adds less debt than ownership because the liability is the PV of 12 years of rent, not the aircraft's full value.
+2. **The sale and leaseback adds the least leverage** because flynas keeps its Airbus discount as cash (SAR 411.2m). The same liability as the operating lease is partly offset by that cash: +0.36x against +0.52x.
+3. **IFRS 16 also shrank the gain.** Only SAR 149.1m of the SAR 411.2m gain is booked on day one; the rest reduces the right-of-use asset and comes through as lower depreciation (year-1 cost SAR 200.9m against SAR 222.7m for the plain lease).
+4. **Lease cost is front-loaded.** Year-1 depreciation plus interest on the operating lease is SAR 222.7m against SAR 180.0m of cash rent, so moving from IAS 17 to IFRS 16 lifts EBITDA but lowers early-year profit.
+
+Assumptions to keep in mind: the block size, IBA's market value and rent, a 20-year life with no residual value for the owned aircraft, one 8.6% rate for every structure, annual rent in arrears, no maintenance reserves, and FY2025 EBITDA held constant. The balance-sheet lines are aggregator quotes because flynas's own statements refuse automated access; four checks tie them to the company's reported figures.
+
 ## Analyst view: how I would have priced it
 
 *This section is judgement, not reconstruction. Every other section of this README and the repository reports sourced figures only.*
@@ -64,11 +94,13 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
 
 **My call.** SAR 80 was defensible, and I would have priced there as well. The small day-one discount was the price of a shock no bookrunner could see on 21 May. What I would have pushed harder on is the allocation: favouring long-only accounts over the inflated orders would have done more for the aftermarket than SAR 4 off the price.
 
+**Fleet funding.** Sale and leaseback is the cheapest route on headline leverage and turns the order-book discount into cash, which is why flynas used it for most deliveries before the IPO. The company now says it is moving to "a more balanced mix of owned and leased aircraft". On this model, owning 10 aircraft through a finance lease instead costs about 0.30x of extra leverage and gives up SAR 149m of day-one gain, in exchange for keeping the residual value and avoiding 12 years of fixed rent. With SAR 2.7bn of net cash outside leases, flynas can afford that. I would do it for part of the order, not all of it.
+
 ## Built to be checked
 
-- **Sources.** Every input is a row in `data/*.csv` with `value, unit, source_url, source_date, notes`. Sources are the company (flynas.com IPO page and results release), Argaam, Zawya, EnterpriseAM, the FAB Securities note and SAMA. Post-listing prices come from aggregators (Yahoo Finance, StockAnalysis, Investing.com) and are labelled `AGGREGATOR QUOTE`. A figure that could not be verified is left blank and says why.
+- **Sources.** Every input is a row in `data/*.csv` with `value, unit, source_url, source_date, notes`. Sources are the company (flynas.com IPO page and results release), Argaam, Zawya, EnterpriseAM, the FAB Securities note, SAMA and the CMA-published prospectus. The asset-finance block uses IBA appraisals, labelled `ASSUMPTION`. Post-listing prices come from aggregators (Yahoo Finance, StockAnalysis, Investing.com) and are labelled `AGGREGATOR QUOTE`. A figure that could not be verified is left blank and says why.
 - **No hard-coding.** Each calculation is one expression over named tokens in `src/flynas_case.py`. Python evaluates it, and `build_workbook.py` writes the same string as an Excel formula, with every input and result defined as a workbook name. No formula contains a cell address; a test enforces this.
-- **Checks.** The Checks sheet and `results.json` compare 13 computed figures with reported ones, each within a tolerance set by the precision of the reported figure, and roll up to `ALL PASS`. The checks cover offer = 30% of post-IPO shares, gross proceeds SAR 4.1bn, primary 34%, market cap SAR 13.7bn, institutional coverage ~100x, retail coverage 349.7%, pro-rata factor 12.3%, reported + IPO items = SAR 556m, 9M2026 = 1H + Q3, and latest market cap = quoted market cap.
+- **Checks.** The Checks sheet and `results.json` compare 17 computed figures with reported ones, each within a tolerance set by the precision of the reported figure, and roll up to `ALL PASS`. The checks cover offer = 30% of post-IPO shares, gross proceeds SAR 4.1bn, primary 34%, market cap SAR 13.7bn, institutional coverage ~100x, retail coverage 349.7%, pro-rata factor 12.3%, reported + IPO items = SAR 556m, 9M2026 = 1H + Q3, latest market cap = quoted market cap, FY2025 debt lines = quoted total debt, net debt / adjusted EBITDA = 1.3x, net debt cut = 27%, and the IFRS 16 sale-and-leaseback journal balancing.
 - **Tests** (`pytest`, run in GitHub Actions on every push):
   - every CSV row is sourced over https;
   - every check reconciles;
@@ -95,6 +127,7 @@ flynas, the Saudi low-cost airline, listed on the Saudi Exchange (Tadawul: 4264)
 - **Peer set of one.** Air Arabia is the only comparable, at one date and on one broker's trailing P/E, whose period (TTM to 1Q25) differs from flynas's FY2024.
 - **Post-IPO share count is derived.** No exact figure was found in an accessible source, so it is computed as offer / 30% = 170,851,893.3, labelled DERIVED. It agrees with Argaam's rounded 170.85m. Pre-IPO shares derived this way come to 153,425,000, matching Argaam's 153.43m.
 - **Aftermarket prices are aggregator quotes at irregular dates.** The Saudi Exchange pages (company profile, listing notice, announcements) refuse automated access, so prices after day one come from Yahoo, StockAnalysis and Investing.com.
+- **Asset-finance figures are illustrative.** The block, IBA's value and rent, the useful life and the single discount rate are assumptions; the FY2025 balance sheet is an aggregator quote reconciled to the company's 1.3x.
 - **No TASI index comparison.** Returns are absolute, not relative to the market.
 - **Adjusted earnings use the company's definition**, which excludes the share option plan expense and IPO fees.
 - Other sources the brief named could not be read: the ITF PDF and the flynas IPO PDFs (HTTP 403), the financialreports.eu FY2025 filing (redirect refused here) and the Zawya SMC-debut article (HTTP 400). Argaam's reproductions of the filings are used instead, and each row's notes say which.
@@ -119,9 +152,9 @@ python -m pytest -q
 ```
 
 ```
-data/      ipo_terms.csv, financials.csv, peers.csv, day_one.csv, price_path.csv  (sourced inputs)
+data/      ipo_terms.csv, financials.csv, peers.csv, day_one.csv, price_path.csv, asset_finance.csv
 src/       flynas_case.py   (calculations and checks, as expressions over named tokens)
-build_workbook.py           (Inputs, Calc, PricePath, Checks sheets; all formulas)
+build_workbook.py           (Inputs, Calc, PricePath, AssetFinance, Checks; all formulas)
 recalc.sh                   (LibreOffice headless recalculation)
 build_tearsheet.py          (one-page PDF tearsheet and its PNG preview, from results.json)
 tests/     test_flynas_case.py
