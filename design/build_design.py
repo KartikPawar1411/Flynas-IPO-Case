@@ -111,7 +111,7 @@ K.deck(ROOT / "design" / "slides", "flynas IPO - ECM case study", slides, FOOT,
 kp = [("Gross proceeds", f"SAR {m(C['gross_proceeds_sar_mn'])}m", f"USD {m(C['gross_proceeds_usd_mn'])}m"), ("Offer price", "SAR 80", "top of SAR 76–80"),
       ("P / E FY2024", x(C["pe_fy2024_80"]), f"Air Arabia {x(I['air_arabia_pe'])}"), ("Day one", pc(C["ret_d1_close"]), f"close SAR {I['d1_close']:.2f}"),
       ("29 Nov 2026", pc(C["ret_px_latest"]), f"SAR {I['px_latest']:.2f}")]
-onepager = {"page_title": "flynas IPO summary", "h": 1140, "board": "Deal one-pager", "eyebrow": "ECM case study · Tadawul: 4264",
+onepager = {"page_title": "flynas IPO summary", "h": 810, "board": "Deal one-pager", "eyebrow": "ECM case study · Tadawul: 4264",
             "title": "flynas IPO: top of the range, then a weak aftermarket",
             "subline": "Priced 21 May 2025 · first trade 18 June 2025 · SAR unless stated · reconstructed from public sources",
             "rec_title": "Analyst view (judgement)", "rec_lines": [("SAR 80:", "defensible on a ~100x book"), ("Better lever:", "allocation quality, not price")],
@@ -129,7 +129,7 @@ onepager = {"page_title": "flynas IPO summary", "h": 1140, "board": "Deal one-pa
             "boxes": [("Sources", "Company, Argaam, Zawya, EnterpriseAM, FAB Securities, SAMA; later prices are aggregator quotes"),
                       ("Illustrative", "The aircraft block, IBA values and single discount rate are assumptions; the analyst view is judgement")],
             "foot": FOOT}
-dash = {"page_title": "flynas IPO dashboard concept", "h": 1400, "board": "Deal dashboard concept", "brand": "ECM case · flynas (4264)", "tag": "Public sources",
+dash = {"page_title": "flynas IPO dashboard concept", "h": 1110, "board": "Deal dashboard concept", "brand": "ECM case · flynas (4264)", "tag": "Public sources",
         "toggles": ["SAR 80", "SAR 76"], "toggle_label": "Offer price",
         "nav": ["Overview", "Offer terms", "Valuation", "Demand", "Allocation", "Aftermarket", "Earnings", "Asset finance", "Checks"],
         "side_note": ("Reconciliation", f"{n_checks} of {n_checks} reported figures", "Python and Excel compute the same values"),
