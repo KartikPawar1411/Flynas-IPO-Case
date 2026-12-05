@@ -1,8 +1,8 @@
 # flynas IPO | ECM case study
 
 [![tests](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml/badge.svg)](https://github.com/KartikPawar1411/Flynas-IPO-Case/actions/workflows/tests.yml)
-![checks](https://img.shields.io/badge/reported_figures_reconciled-17%2F17-2E7D7A)
-![market](https://img.shields.io/badge/Saudi_Exchange-4264-1F2A44)
+![checks](https://img.shields.io/badge/reported_figures_reconciled-17%2F17-1F5AA6)
+![market](https://img.shields.io/badge/Saudi_Exchange-4264-0A2540)
 
 **How the Saudi Exchange's first airline IPO was priced, allocated and traded, rebuilt from public sources with every number checked twice.**
 
@@ -23,6 +23,7 @@ Day one closed at **SAR 77.30 (−3.4%)**. On 29 November 2026 the stock was at 
 | [**Workbook**](output/Flynas_IPO_Case.xlsx) | Inputs with sources, Calc, PricePath, AssetFinance, Checks. Every output is a live formula over named inputs; the Checks sheet reads ALL PASS |
 | [**Inputs**](data/) | Six CSVs; every row carries value, unit, source URL, source date and notes |
 | [**Model**](src/flynas_case.py) | ~100 calculations and 17 reconciliation checks, each one expression shared with the workbook |
+| [**Presentation design**](design/) | An 11-slide web deck, a deal one-pager and a dashboard concept, all read from output/results.json |
 
 ## Summary
 
@@ -140,6 +141,20 @@ Assumptions to keep in mind: the block size, IBA's market value and rent, a 20-y
 4. **Was FY2025 really a loss-making year?** Only on a reported basis. The SAR 981.9m IPO share-based payment and SAR 101m of fees turn a SAR 556m adjusted profit into a SAR 527m loss.
 5. **What is the stock worth on the IPO's own yardstick now?** At SAR 40.06 it trades at 12.3x FY2025 adjusted profit, close to the 10.7x Air Arabia multiple it was priced at a 195% premium to, with 9M2026 at a SAR 95.7m loss.
 
+## Presentation design
+
+`design/` adds a presentation layer in the same navy and blue palette as the tearsheet and workbook.
+`python design/build_design.py` regenerates all of it from `output/results.json`, and stops if the checks there do not all pass:
+
+- `design/slides/project/`: an 11-slide web deck (one HTML file per slide plus a shared `deck.css`)
+- `design/canvas/project/`: a deal one-pager (`Main.dc.html`) and a dashboard concept for the case (`Dashboard.dc.html`)
+
+The analyst-view slide is labelled as judgement, not reconstruction, as it is in this README.
+
+| One-pager | Deck |
+|---|---|
+| ![Deal one-pager](design/preview/one_pager.png) | ![Deck slides](design/preview/deck_slides_1.png) |
+
 ## Rebuild
 
 ```bash
@@ -148,6 +163,7 @@ python src/flynas_case.py     # computes everything, writes output/results.json
 python build_workbook.py      # writes output/Flynas_IPO_Case.xlsx and output/cell_map.json
 bash recalc.sh                # LibreOffice headless recalculation (caches formula values)
 python build_tearsheet.py     # writes output/Flynas_IPO_Tearsheet.pdf and docs/img/tearsheet.png
+python design/build_design.py # writes the web deck and design canvas under design/
 python -m pytest -q
 ```
 
@@ -160,6 +176,7 @@ build_tearsheet.py          (one-page PDF tearsheet and its PNG preview, from re
 tests/     test_flynas_case.py
 output/    Flynas_IPO_Case.xlsx, Flynas_IPO_Tearsheet.pdf, results.json, cell_map.json
 docs/img/  tearsheet.png
+design/    build_design.py, slides/ (web deck), canvas/ (one-pager, dashboard concept), preview/
 ```
 
 Amounts are SAR million unless stated; USD at the SAMA peg of 3.75. Data as of 29 November 2026.

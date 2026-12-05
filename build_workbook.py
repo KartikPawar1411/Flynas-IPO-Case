@@ -19,7 +19,7 @@ import flynas_case as m  # noqa: E402
 
 OUT = ROOT / "output"
 XLSX = OUT / "Flynas_IPO_Case.xlsx"
-NAVY = "1F2A44"
+NAVY = "0A2540"
 TITLE = Font(size=14, bold=True, color=NAVY)
 HEAD = Font(bold=True, color="FFFFFF")
 HEAD_FILL = PatternFill("solid", fgColor=NAVY)

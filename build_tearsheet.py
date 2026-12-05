@@ -24,9 +24,9 @@ R = json.loads((ROOT / "output" / "results.json").read_text(encoding="utf-8"))
 C, I = R["calcs"], R["inputs"]
 PDF, PNG = ROOT / "output" / "Flynas_IPO_Tearsheet.pdf", ROOT / "docs" / "img" / "tearsheet.png"
 
-NAVY, TEAL, RED, SLATE, LIGHT, RULE = (colors.HexColor(h) for h in ("#1F2A44", "#2E7D7A", "#A23B2A", "#8A97A8", "#EEF1F5", "#D9DEE3"))
-base = ParagraphStyle("b", fontName="Helvetica", fontSize=8.5, leading=10.6, textColor=colors.HexColor("#1C2430"))
-small = ParagraphStyle("s", parent=base, fontSize=7, leading=8.6, textColor=colors.HexColor("#5A6578"))
+NAVY, TEAL, RED, SLATE, LIGHT, RULE = (colors.HexColor(h) for h in ("#0A2540", "#1F5AA6", "#B42318", "#A9C1E0", "#EEF2F7", "#D0D7E1"))
+base = ParagraphStyle("b", fontName="Helvetica", fontSize=8.5, leading=10.6, textColor=colors.HexColor("#0A2540"))
+small = ParagraphStyle("s", parent=base, fontSize=7, leading=8.6, textColor=colors.HexColor("#5E6878"))
 head = ParagraphStyle("h", parent=base, fontName="Helvetica-Bold", fontSize=9.6, leading=12, textColor=NAVY, spaceBefore=7, spaceAfter=2)
 W, H = landscape(letter)
 M, GAP = 0.4 * inch, 0.22 * inch
@@ -148,7 +148,7 @@ def col2():
         Spacer(1, 6),
         bars(["flynas at SAR 80", "flynas at SAR 76", "Air Arabia (FAB, 16 May 2025)", "flynas at SAR 40.06, FY25 adj."],
              [C["pe_fy2024_80"], C["pe_fy2024_76"], I["air_arabia_pe"], C["latest_pe_fy2025adj"]],
-             [NAVY, colors.HexColor("#3C5A80"), TEAL, SLATE], "P/E (x): flynas on FY2024 vs the only listed peer", "%.1fx"),
+             [NAVY, colors.HexColor("#7F9CC2"), TEAL, SLATE], "P/E (x): flynas on FY2024 vs the only listed peer", "%.1fx"),
         Paragraph(f"At Air Arabia's {I['air_arabia_pe']:.1f}x, FY2024 profit of {mn(I['net_profit_fy2024'])} implies "
                   f"<b>SAR {C['implied_price_at_air_arabia_pe']:.2f}</b> a share. FAB's 10.7x is trailing twelve months; on FY2024 the same note shows 11.2x.", small),
         Paragraph("Earnings after the IPO", head), grid(bridge, w0=COLW * 0.62),
@@ -181,7 +181,7 @@ def col3():
             f"{pc(C['d1_close_return'])} day one into {pc(C['d1_return_if_76'])}. The Israel-Iran escalation came after pricing, and the "
             f"2026 losses came after listing; neither was in the offer price. I would have spent the effort on allocation quality, "
             f"not on the last SAR 4.", base)]], colWidths=[COLW],
-            style=TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#E3F0EE")), ("BOX", (0, 0), (-1, -1), 0.6, TEAL),
+            style=TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#E4ECF6")), ("BOX", (0, 0), (-1, -1), 0.6, TEAL),
                               ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
                               ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)])),
     ]

@@ -1,0 +1,54 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T12:02:23Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "flynas IPO - ECM case study",
+ "order": [
+  "cover",
+  "summary",
+  "valuation",
+  "peer",
+  "demand",
+  "aftermarket",
+  "earnings",
+  "leverage",
+  "assetfinance",
+  "view",
+  "method"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "The deal",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Valuation and demand",
+   "start": "valuation"
+  },
+  "s3": {
+   "description": "After the IPO",
+   "start": "aftermarket"
+  },
+  "s4": {
+   "description": "Asset finance and view",
+   "start": "leverage"
+  }
+ },
+ "faces": {
+  "plex": {
+   "family": "IBM Plex Sans",
+   "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}
