@@ -139,7 +139,7 @@ def header(canvas, _doc):
                       f"SAR {I['final_price']:.0f}, the top of the SAR {I['price_low']:.0f}-{I['price_high']:.0f} range. Priced 21 May 2025, "
                       f"first trade 18 Jun 2025. Reconstructed from public sources; {sum(c['pass'] for c in R['checks'])}/{len(R['checks'])} "
                       "reported figures reconcile.")
-    canvas.setFillColor(SLATE)
+    canvas.setFillColor(colors.HexColor("#5E6878"))
     canvas.setFont("Helvetica", 6.2)
     canvas.drawString(M, 0.24 * inch, "Sources: flynas.com, Argaam, Zawya, EnterpriseAM, FAB Securities, SAMA; prices after day one are aggregator quotes "
                       "(Yahoo, StockAnalysis, Investing.com). Post-IPO share count derived (offer / 30%). Peer set of one. Not investment advice.")
@@ -231,7 +231,7 @@ def col3():
 
 doc = SimpleDocTemplate(str(PDF), pagesize=landscape(letter), leftMargin=M, rightMargin=M, topMargin=0.9 * inch, bottomMargin=0.42 * inch,
                         title="flynas IPO tearsheet", author="Kartik Pawar", subject="ECM case study: flynas (Tadawul 4264) IPO")
-layout = Table([[col1(), col2(), col3()]], colWidths=[COLW] * 3)
+layout = Table([[col1(), col2(), col3()]], colWidths=[COLW, COLW + GAP, COLW + GAP])  # the gap is the left padding of columns 2 and 3
 layout.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                             ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("LEFTPADDING", (1, 0), (2, 0), GAP)]))
 doc.build([layout], onFirstPage=header)
